@@ -19,7 +19,9 @@ jutf主要解决两个问题
 ```
 * 项目中常用数据库是mysql，但单测中不推荐使用mysql作为测试数据源；因为当多人同时运行单元测试时，有可能产生死锁，导致单测失败
 * 推荐使用内存数据库H2，这样一来单测运行绝对隔离，不会互相干扰。缺点是：H2只支持标准sql
-如果使用H2，请增加如下依赖：
+* mysql建表schema转H2，可使用这个工具：https://github.com/knightliao/mysql2h2-converter
+
+如果使用H2作为单测数据源，增加如下依赖：
 ```xml
 <dependency>
 	<groupId>com.h2database</groupId>
@@ -27,4 +29,22 @@ jutf主要解决两个问题
 	<version>1.3.174</version>
 	<scope>test</scope>
 </dependency>
+```
+
+H2数据源配置：
+```xml
+<!-- start h2数据源 -->
+<bean id="h2_dataSource"
+	class="org.springframework.jdbc.datasource.DriverManagerDataSource">
+	<property name="driverClassName" value="${h2.driver_class_name}" />
+	<property name="url" value="${h2.datasource_location}" />
+	<property name="username" value="{h2.username}" />
+	<property name="password" value="{h2.password}" />
+</bean>
+<jdbc:initialize-database data-source="h2_dataSource">
+	<jdbc:script encoding="utf-8" location="classpath:sql/base/schema/schema.sql"/>
+	<jdbc:script encoding="utf-8" location="classpath:sql/base/goldendata/golen.sql" />
+	<jdbc:script encoding="utf-8" location="classpath:sql/testdata/t_car/t_car.sql" />
+</jdbc:initialize-database>
+<!-- end h2数据源 -->
 ```
