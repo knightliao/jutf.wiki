@@ -79,4 +79,11 @@ H2数据源配置：其中schema.sql就是通过mysql2h2-converter工具根据my
 ```
 
 ### 步骤四 mock kepler（可选）###
-如果项目中使用kepler
+如果项目中使用kepler，可对远程主机的rpc服务进行mock，使得单测依赖尽可能少、只关心自身代码的业务逻辑。
+RPC框架kepler：https://github.com/Kepler-Framework/Kepler-All
+```xml
+<bean id="demoRpcService" class="com.github.knightliao.test.mocks.MockUpBean">
+	<constructor-arg index="0"
+		value="com.my.test.rpc.service.DemoRpcService"/>
+</bean>
+```
