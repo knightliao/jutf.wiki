@@ -1,13 +1,10 @@
 ## jutf使用说明 ##
 jutf主要解决两个问题
 * 数据准备：单测方法开始前执行指定的sql文件，单测方法执行完成后回滚数据
-* 恢复污染对象：恢复spring容器中被mockito污染的对象
-
-***
-如果你项目中使用了kepler：https://github.com/Kepler-Framework/Kepler-All,
+* 恢复污染对象：恢复spring容器中被mockito污染的对象。mockito参考:https://github.com/mockito/mockito
 
 ----------
-### 步骤一 ###
+### 步骤一 添加maven依赖 ###
 修改pom文件,增加如下jar包依赖
 ```xml
 <dependency>
@@ -31,7 +28,7 @@ jutf主要解决两个问题
 </dependency>
 ```
 
-H2数据源配置：
+H2数据源配置：其中schema.sql就是通过mysql2h2-converter工具根据mysql库生成的
 ```xml
 <!-- start h2数据源 -->
 <bean id="h2_dataSource"
@@ -43,8 +40,43 @@ H2数据源配置：
 </bean>
 <jdbc:initialize-database data-source="h2_dataSource">
 	<jdbc:script encoding="utf-8" location="classpath:sql/base/schema/schema.sql"/>
-	<jdbc:script encoding="utf-8" location="classpath:sql/base/goldendata/golen.sql" />
-	<jdbc:script encoding="utf-8" location="classpath:sql/testdata/t_car/t_car.sql" />
 </jdbc:initialize-database>
 <!-- end h2数据源 -->
 ```
+
+***
+
+### 步骤二 修改数据源配置###
+```xml
+<!-- start mysql数据源 -->
+<bean id="mysql_dataSource" class="org.apache.commons.dbcp.BasicDataSource"
+	destroy-method="close">
+	<!-- 驱动类 -->
+	<property name="driverClassName" value="${jdbc.driver}" />
+	<property name="url" value="${car.jdbc.url}" />
+	<property name="username" value="${car.jdbc.username}" />
+	<property name="password" value="${car.jdbc.password}" />
+	<!-- Connection Pooling DBCP -->
+	<property name="validationQuery" value="SELECT 1" />
+	<property name="initialSize" value="${dbcp.initialSize}" />
+	<property name="maxActive" value="${dbcp.maxActive}" />
+	<property name="maxIdle" value="${dbcp.maxIdle}" />
+	<property name="maxWait" value="${dbcp.maxWait}" />
+	<property name="poolPreparedStatements" value="${dbcp.poolPreparedStatements}" />
+	<property name="defaultAutoCommit" value="${dbcp.defaultAutoCommit}" />
+</bean>
+<!-- end mysql数据源 -->
+
+<!-- 数据源 -->
+<bean id="unitTestDataSource" class="com.github.knightliao.test.datasource.UnitTestDataSource">
+	<property name="targetDataSources">
+		<map key-type="java.lang.String">
+			<entry key="mysql" value-ref="mysql_dataSource" />
+			<entry key="h2" value-ref="h2_dataSource" />
+		</map>
+	</property>
+</bean>
+```
+
+### 步骤四 mock kepler（可选）###
+如果项目中使用kepler
