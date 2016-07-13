@@ -78,7 +78,7 @@ H2数据源配置：其中schema.sql就是通过mysql2h2-converter工具根据my
 </bean>
 ```
 
-### 步骤四 mock kepler（可选）###
+### 步骤三 mock kepler（可选）###
 如果项目中使用kepler，可对远程主机的rpc服务进行mock，使得单测依赖尽可能少、只关心自身代码的业务逻辑。
 RPC框架kepler：https://github.com/Kepler-Framework/Kepler-All
 ```xml
@@ -88,5 +88,5 @@ RPC框架kepler：https://github.com/Kepler-Framework/Kepler-All
 </bean>
 ```
 
-### 步骤五 完整demo###
+### 步骤四 完整demo###
 见：https://github.com/knightliao/jutf/tree/master/demo
